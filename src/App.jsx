@@ -2,18 +2,25 @@ import { useState } from "react";
 import studentData from "./data/students.json";
 import StudentTable from "./components/StudentTable";
 import AddStudentForm from "./components/AddStudentForm";
+import Summary from "./components/Summary";
+
 
 function App() {
+
+
+  const [students, setStudents] = useState(studentData.students);
+
+  const [showForm, setShowForm] = useState(false);
 
   const [search, setSearch] = useState("");
   const [selectedClass, setSelectedClass] = useState("All");
 
   const classes = [...new Set(
-    studentData.students.map((student) => student.class)
+    students.map((student) => student.class)
   )];
 
 
-  const filteredStudents = studentData.students.filter((student) => {
+  const filteredStudents = students.filter((student) => {
 
     const matchesSearch = student.name
       .toUpperCase()
@@ -60,6 +67,14 @@ function App() {
     });
   };
 
+  const handleAddStudent = (newStudent) => {
+    const newId = students.length > 0
+      ? Math.max(...students.map((student) => student.id)) + 1
+      : 1;
+
+    setStudents([...students, { ...newStudent, id: newId }]);
+  };
+
   return (
     <div>
       <h1>Student Marks Dashboard</h1>
@@ -93,9 +108,17 @@ function App() {
         <option value="low">Lowest </option>
       </select>
 
-      {/* <StudentTable students={filteredStudents} /> */}
-      <StudentTable students={sortedStudents} />
-      <AddStudentForm classes={classes}/>
+      <AddStudentForm
+        classes={classes}
+        onAddStudent={handleAddStudent}
+      />
+      <Summary students={filteredStudents} />
+
+{filteredStudents.length === 0 ? (
+  <p>No students found</p>
+) : (
+  <StudentTable students={sortedStudents} />
+)}
     </div>
   );
 }
