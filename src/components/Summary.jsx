@@ -1,6 +1,7 @@
 import React from 'react'
 
 function Summary({ students }) {
+    
     const getTotal = (student) => {
   return Object.values(student.marks).reduce(
     (sum, mark) => sum + mark,
