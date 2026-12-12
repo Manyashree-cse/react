@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import studentData from "./data/students.json";
 import StudentTable from "./components/StudentTable";
 import AddStudentForm from "./components/AddStudentForm";
@@ -7,8 +7,18 @@ import Summary from "./components/Summary";
 
 function App() {
 
+  // const [students, setStudents] = useState(studentData.students);
+  const [students, setStudents] = useState(() => {
+  const savedStudents = localStorage.getItem("students");
 
-  const [students, setStudents] = useState(studentData.students);
+  return savedStudents
+    ? JSON.parse(savedStudents)
+    : studentData.students;
+});
+
+useEffect(() => {
+  localStorage.setItem("students", JSON.stringify(students));
+}, [students]);
 
   const [showForm, setShowForm] = useState(false);
 
@@ -75,6 +85,22 @@ function App() {
     setStudents([...students, { ...newStudent, id: newId }]);
   };
 
+// delete
+
+  const handleDeleteStudent = (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this student?"
+  );
+
+  if (confirmDelete) {
+    const updatedStudents = students.filter(
+      (student) => student.id !== id
+    );
+
+    setStudents(updatedStudents);
+  }
+};
+
   return (
     <div>
       <h1>Student Marks Dashboard</h1>
@@ -117,7 +143,7 @@ function App() {
 {filteredStudents.length === 0 ? (
   <p>No students found</p>
 ) : (
-  <StudentTable students={sortedStudents} />
+  <StudentTable students={sortedStudents}   onDeleteStudent={handleDeleteStudent} />
 )}
     </div>
   );
